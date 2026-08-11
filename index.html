@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jodus 直覺的陷阱：邏輯與認知偏誤互動小教室</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Canvas-Confetti for reward effect -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif, system-ui, -apple-system;
+            background-color: #CCFFFF;
+            color: #0f172a;
+        }
+        
+        /* Bright Gradient Text */
+        .gradient-text {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #2563eb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .gradient-banner-text {
+            background: linear-gradient(135deg, #fef08a 0%, #67e8f9 50%, #ffffff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* Light Glassmorphism Card Style */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(14, 165, 233, 0.3);
+            box-shadow: 0 10px 30px -5px rgba(2, 132, 199, 0.12);
+        }
+
+        .glass-card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card-hover:hover {
+            transform: translateY(-4px);
+            border-color: rgba(99, 102, 241, 0.6);
+            box-shadow: 0 16px 32px -8px rgba(79, 70, 229, 0.22);
+        }
+
+        /* Page Slide & Fade Animations */
+        .page-section {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+
+        .page-section.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Card Slide Transition Animation */
+        .slide-out-left {
+            animation: slideOutLeft 0.3s forwards ease-in;
+        }
+        .slide-in-right {
+            animation: slideInRight 0.3s forwards ease-out;
+        }
+
+        @keyframes slideOutLeft {
+            from { opacity: 1; transform: translateX(0); }
+            to { opacity: 0; transform: translateX(-30px); }
+        }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #CCFFFF;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #38bdf8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #0284c7;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-cyan-200/90 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab(0)">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-blue-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
+                    <i class="fa-solid fa-brain text-xl"></i>
+                </div>
+                <div>
+                    <span class="font-black text-lg tracking-tight text-slate-900 flex items-center gap-2">
+                        Jodus Logic & Bias
+                        <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 border border-indigo-300">互動小教室</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Desktop Nav Tabs -->
+            <nav class="hidden md:flex items-center gap-1 bg-cyan-100/70 p-1 rounded-2xl border border-cyan-200 text-xs font-bold">
+                <button onclick="switchTab(0)" id="nav-btn-0" class="nav-btn px-4 py-2 rounded-xl transition-all duration-200 text-white bg-indigo-600 shadow-md shadow-indigo-500/20">
+                    <i class="fa-solid fa-gamepad mr-1.5"></i> 1. 直覺陷阱體驗
+                </button>
+                <button onclick="switchTab(1)" id="nav-btn-1" class="nav-btn px-4 py-2 rounded-xl transition-all duration-200 text-slate-700 hover:text-indigo-600 hover:bg-white/60">
+                    <i class="fa-solid fa-chart-pie mr-1.5"></i> 2. 邏輯視覺化
+                </button>
+                <button onclick="switchTab(2)" id="nav-btn-2" class="nav-btn px-4 py-2 rounded-xl transition-all duration-200 text-slate-700 hover:text-indigo-600 hover:bg-white/60">
+                    <i class="fa-solid fa-briefcase mr-1.5"></i> 3. 商業與職場
+                </button>
+                <button onclick="switchTab(3)" id="nav-btn-3" class="nav-btn px-4 py-2 rounded-xl transition-all duration-200 text-slate-700 hover:text-indigo-600 hover:bg-white/60">
+                    <i class="fa-solid fa-shield-halved mr-1.5"></i> 4. 大腦防毒三問
+                </button>
+            </nav>
+
+            <!-- Quick Action Button -->
+            <button onclick="switchTab(0); resetQuiz();" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-md shadow-indigo-600/30">
+                <i class="fa-solid fa-rotate-right"></i> 重新測驗
+            </button>
+        </div>
+
+        <!-- Mobile Navigation Menu Bar -->
+        <div class="md:hidden flex border-t border-cyan-200/80 bg-white/95 px-2 py-1.5 overflow-x-auto gap-1 text-xs">
+            <button onclick="switchTab(0)" id="mob-nav-btn-0" class="mob-nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-white bg-indigo-600 font-bold">1. 直覺體驗</button>
+            <button onclick="switchTab(1)" id="mob-nav-btn-1" class="mob-nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-slate-700 font-medium">2. 視覺化</button>
+            <button onclick="switchTab(2)" id="mob-nav-btn-2" class="mob-nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-slate-700 font-medium">3. 商業職場</button>
+            <button onclick="switchTab(3)" id="mob-nav-btn-3" class="mob-nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-slate-700 font-medium">4. 防毒三問</button>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
+
+        <!-- ================================================================= -->
+        <!-- PAGE 1: Intro Banner & Multi-Question Quiz Section -->
+        <!-- ================================================================= -->
+        <section id="quiz-section" class="page-section active">
+            <!-- Distinct Top Intro Banner Card (ONLY on Page 1) -->
+            <div class="relative overflow-hidden bg-gradient-to-r from-indigo-700 via-purple-700 to-blue-600 text-white p-8 sm:p-10 rounded-3xl mb-10 border border-indigo-400/40 shadow-xl shadow-indigo-900/15">
+                <div class="max-w-3xl mx-auto text-center space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 border border-white/30 text-yellow-200 text-xs font-bold backdrop-blur-sm">
+                        <i class="fa-solid fa-sparkles text-amber-300"></i> Jodus Logic & Cognitive Bias Interactive Class
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl font-black tracking-tight leading-tight drop-shadow-md">
+                        為什麼我們的大腦<span class="gradient-banner-text">總是被「好故事」欺騙？</span>
+                    </h1>
+                    <p class="text-indigo-100 text-xs sm:text-sm max-w-2xl mx-auto leading-relaxed font-medium pt-1">
+                        人類是大腦的「故事編劇」，而非「邏輯計算機」。在這裡，透過 4 個真實情境測驗與動態文氏圖，幫你的大腦裝上邏輯防毒軟體！
+                    </p>
+                </div>
+            </div>
+
+            <!-- Separated Quiz Section Header -->
+            <div class="text-center mb-6 pt-2">
+                <span class="text-xs font-extrabold tracking-widest text-indigo-800 uppercase bg-indigo-100 px-3 py-1 rounded-full border border-indigo-200 shadow-sm">Page 1 / 4 • Interactive Challenge</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-gamepad text-indigo-600"></i> 第一關：直覺盲點實戰闖關
+                </h2>
+                <p class="text-slate-700 text-xs sm:text-sm mt-1 font-medium">請依據第一直覺進行選擇，看看大腦如何悄悄掉入思考陷阱！</p>
+            </div>
+
+            <!-- Quiz Card Container -->
+            <div id="quiz-container" class="glass-card rounded-3xl p-6 sm:p-8 max-w-3xl mx-auto relative overflow-hidden transition-all duration-300">
+                <!-- Progress Indicator -->
+                <div class="flex items-center justify-between text-xs text-slate-700 mb-4 font-bold">
+                    <span id="quiz-step-text" class="text-indigo-800">關卡 1 / 4</span>
+                    <span id="quiz-score-text" class="text-purple-800 bg-purple-100 px-3 py-1 rounded-full border border-purple-200">已擊破 0 個盲點</span>
+                </div>
+                
+                <div class="w-full bg-cyan-100 h-2.5 rounded-full mb-8 overflow-hidden border border-cyan-200">
+                    <div id="quiz-progress-bar" class="bg-gradient-to-r from-indigo-500 to-purple-600 h-full w-1/4 transition-all duration-500 shadow-sm"></div>
+                </div>
+
+                <!-- Active Question Content -->
+                <div id="quiz-card-content" class="space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span id="q-icon" class="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-lg font-black shadow-md shadow-indigo-500/30">1</span>
+                        <h3 id="q-title" class="text-xl sm:text-2xl font-bold text-slate-900">關卡 1：小林的職涯選拔</h3>
+                    </div>
+
+                    <div id="q-story" class="bg-white/95 p-5 rounded-2xl border border-cyan-200 text-slate-800 text-sm sm:text-base leading-relaxed space-y-2 shadow-inner">
+                        <!-- Dynamic Story Content -->
+                    </div>
+
+                    <p id="q-question" class="font-extrabold text-indigo-950 text-base sm:text-lg">
+                        <!-- Dynamic Question Text -->
+                    </p>
+
+                    <!-- Answer Options -->
+                    <div id="quiz-options" class="space-y-3 pt-2">
+                        <!-- Dynamic Option Buttons -->
+                    </div>
+
+                    <!-- Answer Breakdown & Explanation -->
+                    <div id="quiz-feedback" class="hidden space-y-5 pt-4 border-t border-cyan-200/80 animate-fadeIn">
+                        <div id="feedback-alert" class="p-4 rounded-2xl flex items-start gap-3 shadow-sm">
+                            <!-- Correct/Incorrect Alert Icon and Text -->
+                        </div>
+
+                        <!-- Statistics comparison -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                            <div class="bg-amber-50/95 p-4 rounded-2xl border border-amber-200/90 shadow-sm">
+                                <span class="text-amber-800 font-bold block mb-1">一般人的直覺選擇（大眾統計）</span>
+                                <div class="flex items-center justify-between">
+                                    <span id="stat-intuitive" class="font-black text-amber-700 text-lg">78% 選擇非最佳解</span>
+                                    <i class="fa-solid fa-users text-amber-500 text-xl"></i>
+                                </div>
+                            </div>
+                            <div class="bg-emerald-50/95 p-4 rounded-2xl border border-emerald-200/90 shadow-sm">
+                                <span class="text-emerald-800 font-bold block mb-1">邏輯與機率原理</span>
+                                <div class="flex items-center justify-between">
+                                    <span id="stat-logical" class="font-black text-emerald-700 text-lg">交集機率 P(A∩B) ≤ P(A)</span>
+                                    <i class="fa-solid fa-calculator text-emerald-500 text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Revealed Cognitive Bias Definition -->
+                        <div class="bg-purple-50/95 border border-purple-200/90 p-5 rounded-2xl space-y-2 shadow-sm">
+                            <h4 id="bias-name" class="font-bold text-purple-900 text-sm sm:text-base flex items-center gap-2">
+                                <i class="fa-solid fa-lightbulb text-amber-500"></i> 認知偏誤解析：結合謬誤 (Conjunction Fallacy)
+                            </h4>
+                            <p id="bias-desc" class="text-slate-700 text-xs sm:text-sm leading-relaxed font-medium">
+                                <!-- Detailed explanation -->
+                            </p>
+                        </div>
+
+                        <div class="flex justify-end pt-2">
+                            <button id="next-q-btn" onclick="nextQuestion()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm flex items-center gap-2 shadow-lg shadow-indigo-600/30 transition">
+                                前往下一關 <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Final Quiz Results View -->
+                <div id="quiz-result-view" class="hidden text-center py-8 space-y-6">
+                    <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-tr from-emerald-500 via-teal-500 to-indigo-600 flex items-center justify-center text-white text-3xl shadow-xl shadow-teal-500/30">
+                        <i class="fa-solid fa-award"></i>
+                    </div>
+                    <div class="space-y-2">
+                        <h3 class="text-2xl sm:text-3xl font-black text-slate-900">挑戰完成！邏輯大腦防禦升級</h3>
+                        <p id="final-score-desc" class="text-slate-700 text-sm sm:text-base max-w-md mx-auto font-medium">
+                            你成功破除認知盲點！懂得在直覺說故事時，用機率與集合視角檢視事實。
+                        </p>
+                    </div>
+                    <div class="pt-4 flex flex-wrap items-center justify-center gap-4">
+                        <button onclick="resetQuiz()" class="px-6 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm transition shadow-sm">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> 再試一次
+                        </button>
+                        <button onclick="switchTab(1)" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm transition shadow-lg shadow-indigo-600/30">
+                            下一頁：進入文氏圖實驗室 <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- PAGE 2: Venn Diagram Visualization Section -->
+        <!-- ================================================================= -->
+        <section id="venn-section" class="page-section">
+            <div class="text-center mb-8">
+                <span class="text-xs font-extrabold tracking-widest text-indigo-800 uppercase bg-indigo-100 px-3 py-1 rounded-full border border-indigo-200">Page 2 / 4 • Interactive Lab</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">動態文氏圖：跨領域人才招募實驗</h2>
+                <p class="text-slate-700 text-xs sm:text-sm mt-2 max-w-2xl mx-auto font-medium">
+                    主管常誤以為「要求越具體特徵的人才越好找」，但集合論證明：條件疊加越多，交集人數必定越少。
+                </p>
+            </div>
+
+            <!-- Context Card -->
+            <div class="bg-indigo-900 text-white p-5 rounded-3xl mb-8 shadow-lg border border-indigo-700 space-y-2">
+                <h4 class="font-bold text-amber-300 text-sm sm:text-base flex items-center gap-2">
+                    <i class="fa-solid fa-circle-info text-amber-300"></i> 實驗情境說明：尋找雙能跨界人才
+                </h4>
+                <p class="text-indigo-100 text-xs sm:text-sm leading-relaxed">
+                    假設你在招募團隊成員，希望找到既會「精通程式語言 (集合 A)」，又「擅長簡報溝通 (集合 B)」的雙能人才。隨意拖動下方滑桿，看看同時具備兩種技能的理想交集 $P(A \cap B)$ 會如何變化！
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- Controls & Context Panel -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="glass-card p-6 rounded-3xl border border-cyan-200 space-y-5">
+                        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-indigo-600"></i> 模擬招募人才庫門檻
+                        </h3>
+
+                        <!-- Slider A -->
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-xs font-bold">
+                                <span class="text-slate-700">集合 A：精通程式語言 P(A)</span>
+                                <span id="val-a" class="text-indigo-600 font-extrabold text-sm">50%</span>
+                            </div>
+                            <input type="range" id="slider-a" min="10" max="90" value="50" oninput="updateVenn()" class="w-full accent-indigo-600 cursor-pointer">
+                        </div>
+
+                        <!-- Slider B -->
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-xs font-bold">
+                                <span class="text-slate-700">集合 B：擅長簡報溝通 P(B)</span>
+                                <span id="val-b" class="text-purple-600 font-extrabold text-sm">40%</span>
+                            </div>
+                            <input type="range" id="slider-b" min="10" max="90" value="40" oninput="updateVenn()" class="w-full accent-purple-600 cursor-pointer">
+                        </div>
+
+                        <!-- Output Metrics Box -->
+                        <div class="bg-cyan-50 p-4 rounded-2xl border border-cyan-200 space-y-3 text-xs">
+                            <div class="flex justify-between items-center border-b border-cyan-200 pb-2">
+                                <span class="text-slate-700 font-bold">交集 P(A ∩ B) 雙能人才機率：</span>
+                                <span id="val-intersection" class="text-emerald-600 font-black text-lg">20.0%</span>
+                            </div>
+                            <p class="text-slate-700 text-[11px] leading-relaxed font-medium">
+                                <i class="fa-solid fa-triangle-exclamation text-amber-600 mr-1"></i>
+                                鐵律證明：無論如何滑動，<span class="text-indigo-800 font-bold">P(A ∩ B) 永遠不可能大於 P(A) 或 P(B)</span> 中的任何一個獨立條件！
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Context explanation card -->
+                    <div class="bg-purple-100/90 border border-purple-200 p-5 rounded-3xl text-xs leading-relaxed space-y-2 text-slate-800">
+                        <h4 class="font-bold text-purple-950 text-sm flex items-center gap-1.5">
+                            <i class="fa-solid fa-lightbulb text-amber-500"></i> 為什麼大腦容易在這裡犯錯？
+                        </h4>
+                        <p class="font-medium">
+                            履歷上寫著「會寫程式而且簡報流利」聽起來是一個非常具體且吸引人的「好故事」。但大腦誤把「印象的具體性」當成了「發生的高機率」，忽視了雙重技能在統計上極難同時出現的現實。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- SVG Venn Diagram Graphic Container -->
+                <div class="lg:col-span-7 glass-card p-6 sm:p-8 rounded-3xl border border-cyan-200 text-center flex flex-col items-center justify-center">
+                    <span class="text-xs font-bold text-slate-600 mb-4 block">動態雙圓重疊面積示意圖</span>
+
+                    <div class="w-full max-w-md aspect-square relative flex items-center justify-center my-2 bg-white/70 rounded-3xl border border-cyan-100 p-4">
+                        <svg viewBox="0 0 400 300" class="w-full h-full drop-shadow-md overflow-visible">
+                            <!-- Circle A (Left: Coding) -->
+                            <circle id="circle-a" cx="165" cy="150" r="80" fill="rgba(79, 70, 229, 0.35)" stroke="#4f46e5" stroke-width="3" class="transition-all duration-300"/>
+                            <!-- Circle B (Right: Presentation) -->
+                            <circle id="circle-b" cx="235" cy="150" r="70" fill="rgba(168, 85, 247, 0.35)" stroke="#a855f7" stroke-width="3" class="transition-all duration-300"/>
+                            
+                            <!-- Text Labels inside Venn -->
+                            <text x="120" y="155" fill="#1e1b4b" font-size="13" font-weight="800" text-anchor="middle">A: 精通程式</text>
+                            <text x="280" y="155" fill="#4c1d95" font-size="13" font-weight="800" text-anchor="middle">B: 擅長簡報</text>
+                            <text x="200" y="155" fill="#047857" font-size="12" font-weight="900" text-anchor="middle">A ∩ B</text>
+                        </svg>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-center gap-6 text-xs text-slate-700 font-bold mt-2">
+                        <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-indigo-600 inline-block"></span> 集合 A</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-purple-600 inline-block"></span> 集合 B</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-emerald-500 inline-block"></span> 交集 (A ∩ B)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page 2 Navigation Footer -->
+            <div class="mt-10 flex justify-between items-center pt-6 border-t border-cyan-200/80">
+                <button onclick="switchTab(0)" class="px-5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 font-bold text-xs transition border border-cyan-200 shadow-sm">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> 上一頁：直覺體驗
+                </button>
+                <button onclick="switchTab(2)" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition shadow-lg shadow-indigo-600/30">
+                    下一頁：商業與職場應用 <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- PAGE 3: Business & Real World Applications -->
+        <!-- ================================================================= -->
+        <section id="business-section" class="page-section">
+            <div class="text-center mb-8">
+                <span class="text-xs font-extrabold tracking-widest text-indigo-800 uppercase bg-indigo-100 px-3 py-1 rounded-full border border-indigo-200">Page 3 / 4 • Real-World Impacts</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">商業與職場中的「昂貴代價」</h2>
+                <p class="text-slate-700 text-xs sm:text-sm mt-2 max-w-xl mx-auto font-medium">
+                    點擊下方卡片，查看代表性偏誤如何讓高階專業人士也在決策中踩雷。
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card 1 -->
+                <div onclick="toggleCard(this)" class="glass-card glass-card-hover p-6 rounded-3xl border border-cyan-200 cursor-pointer space-y-4 relative overflow-hidden group">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-xl font-bold border border-indigo-200 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-user-tie"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900">1. 人資選才：光環與原型陷阱</h3>
+                    <p class="text-slate-700 text-xs sm:text-sm leading-relaxed font-medium">
+                        應徵者穿著著名學府名牌、說話充滿自信，完全符合「頂尖人才的原型代表特徵」。
+                    </p>
+                    <div class="card-extra hidden pt-3 border-t border-slate-200 text-xs text-purple-900 space-y-2">
+                        <span class="font-bold block text-purple-700">🚨 偏誤代價：</span>
+                        <p class="text-slate-700 leading-relaxed font-medium">面試官因此忽視了他過往專案交付率低下的客觀數據（忽視基底機率），導致招募高成本的失敗。</p>
+                    </div>
+                    <span class="text-[11px] font-bold text-indigo-600 flex items-center gap-1 pt-2">
+                        點擊展開詳情 <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                    </span>
+                </div>
+
+                <!-- Card 2 -->
+                <div onclick="toggleCard(this)" class="glass-card glass-card-hover p-6 rounded-3xl border border-cyan-200 cursor-pointer space-y-4 relative overflow-hidden group">
+                    <div class="w-12 h-12 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center text-xl font-bold border border-purple-200 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-bullseye"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900">2. 產品定位：條件越疊越窄</h3>
+                    <p class="text-slate-700 text-xs sm:text-sm leading-relaxed font-medium">
+                        創業團隊規劃：「專為喜愛極簡風、熱愛戶外、且習慣用 Podcast 聽新知的年輕白領設計」。
+                    </p>
+                    <div class="card-extra hidden pt-3 border-t border-slate-200 text-xs text-purple-900 space-y-2">
+                        <span class="font-bold block text-purple-700">🚨 偏誤代價：</span>
+                        <p class="text-slate-700 leading-relaxed font-medium">疊加越多酷炫特徵，交集目標市場（A ∩ B ∩ C）越接近微乎其微，產品最終因市場太小而失敗。</p>
+                    </div>
+                    <span class="text-[11px] font-bold text-indigo-600 flex items-center gap-1 pt-2">
+                        點擊展開詳情 <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                    </span>
+                </div>
+
+                <!-- Card 3 -->
+                <div onclick="toggleCard(this)" class="glass-card glass-card-hover p-6 rounded-3xl border border-cyan-200 cursor-pointer space-y-4 relative overflow-hidden group">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl font-bold border border-emerald-200 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900">3. 投資決策：熱手效應與神化</h3>
+                    <p class="text-slate-700 text-xs sm:text-sm leading-relaxed font-medium">
+                        某基金經理人連續兩年績效擊敗大盤，投資人瘋狂追捧，認定他具備「明星操盤手特質」。
+                    </p>
+                    <div class="card-extra hidden pt-3 border-t border-slate-200 text-xs text-purple-900 space-y-2">
+                        <span class="font-bold block text-purple-700">🚨 偏誤代價：</span>
+                        <p class="text-slate-700 leading-relaxed font-medium">誤將小樣本的隨機運氣解讀為必然的因果能力，無視長期均值回歸（Mean Regression）規律。</p>
+                    </div>
+                    <span class="text-[11px] font-bold text-indigo-600 flex items-center gap-1 pt-2">
+                        點擊展開詳情 <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Page 3 Navigation Footer -->
+            <div class="mt-10 flex justify-between items-center pt-6 border-t border-cyan-200/80">
+                <button onclick="switchTab(1)" class="px-5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 font-bold text-xs transition border border-cyan-200 shadow-sm">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> 上一頁：邏輯視覺化
+                </button>
+                <button onclick="switchTab(3)" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition shadow-lg shadow-indigo-600/30">
+                    下一頁：大腦防毒三問 <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- PAGE 4: Brain Anti-Virus Checklist -->
+        <!-- ================================================================= -->
+        <section id="checklist-section" class="page-section">
+            <div class="text-center mb-8">
+                <span class="text-xs font-extrabold tracking-widest text-indigo-800 uppercase bg-indigo-100 px-3 py-1 rounded-full border border-indigo-200">Page 4 / 4 • Defense Checklist</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">大腦防毒三問自我檢查</h2>
+                <p class="text-slate-700 text-xs sm:text-sm mt-2 max-w-xl mx-auto font-medium">
+                    在做出任何重大決策前，勾選並回答這三個問題，幫大腦裝上防毒軟體。
+                </p>
+            </div>
+
+            <div class="max-w-2xl mx-auto glass-card p-6 sm:p-8 rounded-3xl border border-cyan-200 space-y-6 shadow-xl">
+                <div class="space-y-4">
+                    <!-- Check 1 -->
+                    <label class="flex items-start gap-4 p-4 rounded-2xl bg-white/90 border border-slate-200 hover:border-indigo-400 cursor-pointer transition shadow-sm">
+                        <input type="checkbox" onchange="checkDefenseStatus()" class="defense-check mt-1 w-5 h-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 accent-indigo-600">
+                        <div class="space-y-1">
+                            <span class="font-extrabold text-slate-900 text-sm sm:text-base block">1. 我是在看客觀數據/機率，還是在聽一個精彩的故事？</span>
+                            <span class="text-slate-600 text-xs sm:text-sm block font-medium">區分描述的「具體性（好故事）」與實際發生的「高機率」。</span>
+                        </div>
+                    </label>
+
+                    <!-- Check 2 -->
+                    <label class="flex items-start gap-4 p-4 rounded-2xl bg-white/90 border border-slate-200 hover:border-indigo-400 cursor-pointer transition shadow-sm">
+                        <input type="checkbox" onchange="checkDefenseStatus()" class="defense-check mt-1 w-5 h-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 accent-indigo-600">
+                        <div class="space-y-1">
+                            <span class="font-extrabold text-slate-900 text-sm sm:text-base block">2. 我是不是在條件裡加上了太多「而且」？</span>
+                            <span class="text-slate-600 text-xs sm:text-sm block font-medium">檢查是否陷入結合謬誤，條件疊加越多，成立機率越接近零。</span>
+                        </div>
+                    </label>
+
+                    <!-- Check 3 -->
+                    <label class="flex items-start gap-4 p-4 rounded-2xl bg-white/90 border border-slate-200 hover:border-indigo-400 cursor-pointer transition shadow-sm">
+                        <input type="checkbox" onchange="checkDefenseStatus()" class="defense-check mt-1 w-5 h-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 accent-indigo-600">
+                        <div class="space-y-1">
+                            <span class="font-extrabold text-slate-900 text-sm sm:text-base block">3. 這類事情在整體母體中的「基底機率」有多高？</span>
+                            <span class="text-slate-600 text-xs sm:text-sm block font-medium">不要被個別突出的特徵綁架，先查閱總體大數據的發生率。</span>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Defense Status Banner -->
+                <div id="defense-banner" class="bg-cyan-50/90 p-5 rounded-2xl border border-cyan-200 text-center space-y-2 shadow-sm">
+                    <span class="text-xs font-bold text-slate-600 uppercase tracking-wider block">當前邏輯防禦狀態</span>
+                    <div id="defense-status-text" class="text-amber-700 font-bold text-base flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-shield text-amber-600"></i> 防禦建構中 (請完成上述 3 項勾選)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page 4 Navigation Footer -->
+            <div class="mt-10 flex justify-between items-center pt-6 border-t border-cyan-200/80">
+                <button onclick="switchTab(2)" class="px-5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 font-bold text-xs transition border border-cyan-200 shadow-sm">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> 上一頁：商業與職場
+                </button>
+                <button onclick="switchTab(0); resetQuiz();" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition shadow-lg shadow-indigo-600/30">
+                    回到關卡 1 重新體驗 <i class="fa-solid fa-rotate-right ml-1"></i>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Section -->
+    <footer class="border-t border-cyan-200/80 bg-white/80 py-8 text-center text-xs text-slate-600 backdrop-blur-md">
+        <div class="max-w-5xl mx-auto px-4 space-y-2 font-medium">
+            <p class="font-bold text-slate-800">Jodus 直覺的陷阱：邏輯與認知偏誤互動小教室</p>
+            <p>Designed for Interactive Learning • Powered by Logic & Cognitive Psychology</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // 4 Quiz Questions Data
+        const quizData = [
+            {
+                id: 1,
+                title: "關卡 1：小林的職涯選拔",
+                icon: "1",
+                story: "小林是一位 28 歲的大學畢業生。在校期間他主修資訊管理，個性非常沉靜、重視細節與邏輯，熱愛寫程式與組裝電腦，平時不太喜歡社交活動，對數據分析與流程運作有強烈的執著。",
+                question: "請問以下哪一種情況發生的機率最高？",
+                options: [
+                    { text: "選項 A：小林目前是一位連鎖餐飲業的門市服務人員。", isCorrect: true },
+                    { text: "選項 B：小林目前是一位連鎖餐飲業的門市服務人員，且兼任總部的數據分析顧問。", isCorrect: false }
+                ],
+                statIntuitive: "78% 人選擇選項 B",
+                statLogical: "P(A ∩ B) ≤ P(A)",
+                biasName: "認知偏誤解析：結合謬誤 (Conjunction Fallacy)",
+                biasDesc: "選項 B 的條件是『門市人員 AND 數據顧問』的交集 (A ∩ B)。在數學邏輯上，交集發生機率絕對不可能大於單一集合 A！大腦為了湊出一個符合小林特徵的『好故事』，直覺性地忽視了集合邏輯。"
+            },
+            {
+                id: 2,
+                title: "關卡 2：罕見疾病篩檢",
+                icon: "2",
+                story: "有一種罕見疾病在總人口中的患病率為 0.1%（一千人中只有 1 人）。醫學界研發出一種準確率高達 99% 的篩檢試劑。小明隨機參加檢查，結果呈『陽性』。",
+                question: "請問小明實際上真正患病的機率大約是多少？",
+                options: [
+                    { text: "選項 A：大約 99%（試劑非常精準，幾乎確定患病）", isCorrect: false },
+                    { text: "選項 B：大約不到 10%（其實患病率依然很低）", isCorrect: true }
+                ],
+                statIntuitive: "85% 人選擇選項 A",
+                statLogical: "貝氏定理 P(Disease|Positive) ≈ 9%",
+                biasName: "認知偏誤解析：忽視基底機率 (Base Rate Neglect)",
+                biasDesc: "大腦被『99% 精準』的高數字吸引。但如果在 10,000 人中測試：真患病者 10 人（99% 驗出約 10 人陽性），未患病者 9,990 人（1% 誤判約 100 人陽性）。在所有 110 個陽性者中，真正患病的其實只有 10 / 110 ≈ 9%！"
+            },
+            {
+                id: 3,
+                title: "關卡 3：賭場輪盤連六紅",
+                icon: "3",
+                story: "在公平的賭場輪盤遊戲中，連開了 6 次『紅色』。旁邊的玩家紛紛將大筆資金下注在『黑色』，認為下一次開黑色的機率大幅提升。",
+                question: "請問第 7 次開出『黑色』的真實機率是多少？",
+                options: [
+                    { text: "選項 A：依然是近 50%（每一次旋轉都是獨立事件）", isCorrect: true },
+                    { text: "選項 B：遠高於 50%（因為連開6次紅，該平衡回來了）", isCorrect: false }
+                ],
+                statIntuitive: "65% 人選擇選項 B",
+                statLogical: "獨立事件 P(Black_7) = 0.5",
+                biasName: "認知偏誤解析：賭徒謬誤 (Gambler's Fallacy)",
+                biasDesc: "大腦誤以為隨機過程具備『自我修正機制』。但輪盤沒有記憶，每一次旋轉在概率上都是獨立事件，前面的結果完全不會影響後續的機率。"
+            },
+            {
+                id: 4,
+                title: "關卡 4：空難新聞與出行恐懼",
+                icon: "4",
+                story: "電視新聞連續三天鋪天蓋地報導了一起罕見的空難細節。小華看完後極度恐懼，決定取消預定的機票，改開車行駛長途高速公路去度假。",
+                question: "從客觀風險機率來看，小華的決策是否更安全？",
+                options: [
+                    { text: "選項 A：更安全，因為飛機剛剛才出過事", isCorrect: false },
+                    { text: "選項 B：更危險，統計上汽車事故率遠高於飛機", isCorrect: true }
+                ],
+                statIntuitive: "72% 人更容易受鮮明記憶影響",
+                statLogical: "事故率：汽車遠高於飛機",
+                biasName: "認知偏誤解析：可得性偏誤 (Availability Bias)",
+                biasDesc: "大腦會根據『提取記憶的容易程度』來判斷風險。空難新聞畫面震撼、極易被想起，讓人誤以為空難發生率高；而天天發生的車禍則因新聞不常報導而被大腦忽視。"
+            }
+        ];
+
+        let currentQIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderQuestion();
+            updateVenn();
+        });
+
+        function switchTab(tabIndex) {
+            const sections = document.querySelectorAll('.page-section');
+            sections.forEach((sec, idx) => {
+                if (idx === tabIndex) {
+                    sec.classList.add('active');
+                } else {
+                    sec.classList.remove('active');
+                }
+            });
+
+            // Update nav button highlights
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById(`nav-btn-${i}`);
+                const mobBtn = document.getElementById(`mob-nav-btn-${i}`);
+                if (i === tabIndex) {
+                    if (btn) {
+                        btn.className = 'nav-btn px-4 py-2 rounded-xl transition-all duration-200 text-white bg-indigo-600 shadow-md shadow-indigo-500/20';
+                    }
+                    if (mobBtn) {
+                        mobBtn.className = 'mob-nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-white bg-indigo-600 font-bold';
+                    }
+                } else {
+                    if (btn) {
+                        btn.className = 'nav-btn px-4 py-2 rounded-xl transition-all duration-200 text-slate-700 hover:text-indigo-600 hover:bg-white/60';
+                    }
+                    if (mobBtn) {
+                        mobBtn.className = 'mob-nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-slate-700 font-medium';
+                    }
+                }
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderQuestion() {
+            const data = quizData[currentQIndex];
+            answered = false;
+
+            const qIcon = document.getElementById('q-icon');
+            const qTitle = document.getElementById('q-title');
+            const qStory = document.getElementById('q-story');
+            const qQuestion = document.getElementById('q-question');
+            const qOptions = document.getElementById('quiz-options');
+            const qFeedback = document.getElementById('quiz-feedback');
+            const stepText = document.getElementById('quiz-step-text');
+            const progressBar = document.getElementById('quiz-progress-bar');
+            const scoreText = document.getElementById('quiz-score-text');
+
+            if (!qTitle) return;
+
+            if (qIcon) qIcon.textContent = data.icon;
+            qTitle.textContent = data.title;
+            if (qStory) qStory.innerHTML = `<p>${data.story}</p>`;
+            if (qQuestion) qQuestion.textContent = data.question;
+            if (stepText) stepText.textContent = `關卡 ${currentQIndex + 1} / ${quizData.length}`;
+            if (scoreText) scoreText.textContent = `已擊破 ${score} 個盲點`;
+            if (progressBar) progressBar.style.width = `${((currentQIndex + 1) / quizData.length) * 100}%`;
+
+            if (qFeedback) qFeedback.classList.add('hidden');
+
+            if (qOptions) {
+                qOptions.innerHTML = '';
+                data.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = "w-full text-left p-4 rounded-2xl bg-white border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/50 text-slate-800 text-xs sm:text-sm font-bold transition flex items-center justify-between group shadow-sm";
+                    btn.onclick = () => handleAnswer(idx);
+                    btn.innerHTML = `
+                        <span>${opt.text}</span>
+                        <i class="fa-regular fa-circle text-slate-400 group-hover:text-indigo-600 text-lg"></i>
+                    `;
+                    qOptions.appendChild(btn);
+                });
+            }
+        }
+
+        function handleAnswer(selectedIdx) {
+            if (answered) return;
+            answered = true;
+
+            const data = quizData[currentQIndex];
+            const isCorrect = data.options[selectedIdx].isCorrect;
+
+            if (isCorrect) score++;
+
+            const feedbackAlert = document.getElementById('feedback-alert');
+            const statIntuitive = document.getElementById('stat-intuitive');
+            const statLogical = document.getElementById('stat-logical');
+            const biasName = document.getElementById('bias-name');
+            const biasDesc = document.getElementById('bias-desc');
+            const qFeedback = document.getElementById('quiz-feedback');
+
+            if (feedbackAlert) {
+                if (isCorrect) {
+                    feedbackAlert.className = "p-4 rounded-2xl flex items-start gap-3 bg-emerald-100 border border-emerald-300 text-emerald-950 shadow-sm";
+                    feedbackAlert.innerHTML = `
+                        <i class="fa-solid fa-circle-check text-2xl text-emerald-600 mt-0.5"></i>
+                        <div class="text-xs sm:text-sm space-y-1">
+                            <span class="font-extrabold text-emerald-900 block text-base">看穿盲點！回答完全正確</span>
+                            <p class="font-medium">你成功跳脫故事直覺，用嚴謹的邏輯進行判斷！</p>
+                        </div>
+                    `;
+                    confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } });
+                } else {
+                    feedbackAlert.className = "p-4 rounded-2xl flex items-start gap-3 bg-rose-100 border border-rose-300 text-rose-950 shadow-sm";
+                    feedbackAlert.innerHTML = `
+                        <i class="fa-solid fa-triangle-exclamation text-2xl text-rose-600 mt-0.5"></i>
+                        <div class="text-xs sm:text-sm space-y-1">
+                            <span class="font-extrabold text-rose-900 block text-base">踩中大腦的直覺陷阱！</span>
+                            <p class="font-medium">別擔心，這正展現了人類大腦天生愛聽『故事』而非『算機率』的本能。</p>
+                        </div>
+                    `;
+                }
+            }
+
+            if (statIntuitive) statIntuitive.textContent = data.statIntuitive;
+            if (statLogical) statLogical.textContent = data.statLogical;
+            if (biasName) biasName.innerHTML = `<i class="fa-solid fa-lightbulb text-amber-500"></i> ${data.biasName}`;
+            if (biasDesc) biasDesc.textContent = data.biasDesc;
+
+            if (qFeedback) qFeedback.classList.remove('hidden');
+
+            const optionsBtns = document.getElementById('quiz-options')?.children;
+            if (optionsBtns) {
+                Array.from(optionsBtns).forEach((btn, idx) => {
+                    btn.disabled = true;
+                    if (data.options[idx].isCorrect) {
+                        btn.className = "w-full text-left p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-500 text-emerald-950 text-xs sm:text-sm font-extrabold flex items-center justify-between shadow-sm";
+                        btn.querySelector('i').className = "fa-solid fa-circle-check text-emerald-600 text-lg";
+                    } else if (idx === selectedIdx) {
+                        btn.className = "w-full text-left p-4 rounded-2xl bg-rose-50 border-2 border-rose-500 text-rose-950 text-xs sm:text-sm font-extrabold flex items-center justify-between shadow-sm";
+                        btn.querySelector('i').className = "fa-solid fa-circle-xmark text-rose-600 text-lg";
+                    } else {
+                        btn.className = "w-full text-left p-4 rounded-2xl bg-slate-100 border border-slate-200 text-slate-400 text-xs sm:text-sm font-medium flex items-center justify-between opacity-60";
+                    }
+                });
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQIndex < quizData.length - 1) {
+                const cardContent = document.getElementById('quiz-card-content');
+                if (cardContent) {
+                    cardContent.classList.add('slide-out-left');
+                    setTimeout(() => {
+                        currentQIndex++;
+                        renderQuestion();
+                        cardContent.classList.remove('slide-out-left');
+                        cardContent.classList.add('slide-in-right');
+                        setTimeout(() => cardContent.classList.remove('slide-in-right'), 300);
+                    }, 250);
+                } else {
+                    currentQIndex++;
+                    renderQuestion();
+                }
+            } else {
+                const cardContent = document.getElementById('quiz-card-content');
+                const resultView = document.getElementById('quiz-result-view');
+                const finalDesc = document.getElementById('final-score-desc');
+
+                if (cardContent) cardContent.classList.add('hidden');
+                if (resultView) resultView.classList.remove('hidden');
+
+                if (finalDesc) {
+                    finalDesc.textContent = `你在 4 個認知陷阱中成功破解了 ${score} 個！大腦邏輯防禦係數升級。`;
+                }
+
+                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+            }
+        }
+
+        function resetQuiz() {
+            currentQIndex = 0;
+            score = 0;
+            const cardContent = document.getElementById('quiz-card-content');
+            const resultView = document.getElementById('quiz-result-view');
+
+            if (cardContent) cardContent.classList.remove('hidden');
+            if (resultView) resultView.classList.add('hidden');
+
+            renderQuestion();
+        }
+
+        function updateVenn() {
+            const valA = parseInt(document.getElementById('slider-a')?.value || 50);
+            const valB = parseInt(document.getElementById('slider-b')?.value || 40);
+
+            if (document.getElementById('val-a')) document.getElementById('val-a').textContent = `${valA}%`;
+            if (document.getElementById('val-b')) document.getElementById('val-b').textContent = `${valB}%`;
+
+            const intersectionVal = ((valA * valB) / 100).toFixed(1);
+            if (document.getElementById('val-intersection')) {
+                document.getElementById('val-intersection').textContent = `${intersectionVal}%`;
+            }
+
+            const circleA = document.getElementById('circle-a');
+            const circleB = document.getElementById('circle-b');
+
+            if (circleA) circleA.setAttribute('r', 50 + (valA * 0.6));
+            if (circleB) circleB.setAttribute('r', 50 + (valB * 0.6));
+        }
+
+        function toggleCard(cardElem) {
+            const extra = cardElem.querySelector('.card-extra');
+            if (extra) {
+                extra.classList.toggle('hidden');
+            }
+        }
+
+        function checkDefenseStatus() {
+            const checks = document.querySelectorAll('.defense-check');
+            let checkedCount = 0;
+            checks.forEach(c => { if (c.checked) checkedCount++; });
+
+            const statusText = document.getElementById('defense-status-text');
+            if (!statusText) return;
+
+            if (checkedCount === 3) {
+                statusText.className = "text-emerald-700 font-extrabold text-base flex items-center justify-center gap-2";
+                statusText.innerHTML = `<i class="fa-solid fa-shield-halved text-emerald-600 text-lg"></i> 防禦 100% 升級完畢！大腦防毒軟體已啟用`;
+                confetti({ particleCount: 80, spread: 60, origin: { y: 0.7 } });
+            } else {
+                statusText.className = "text-amber-700 font-bold text-base flex items-center justify-center gap-2";
+                statusText.innerHTML = `<i class="fa-solid fa-shield text-amber-600"></i> 防禦建構中 (已完成 ${checkedCount}/3 項檢測)`;
+            }
+        }
+    </script>
+</body>
+</html>
